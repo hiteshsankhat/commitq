@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:${POSTGRES_VERSION:-18}
+    image: postgres:${POSTGRES_VERSION:-19}
     environment:
       POSTGRES_USER: commitq
       POSTGRES_PASSWORD: commitq

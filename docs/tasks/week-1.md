@@ -25,12 +25,12 @@ Tasks are listed in working order. [Back to the plan](README.md)
 
 **Depends on:** #1
 
-- [ ] **2.1** Write the schema, `jobs` table, checks and three indexes from the spec → `migrations/0001_init.sql`
-- [ ] **2.2** Embed the SQL files in the library with `go:embed` → `migrate.go`
-- [ ] **2.3** Create `jobqueue.schema_version` and read the current version from it
-- [ ] **2.4** Write `Migrate(ctx, pool)`, which applies each missing migration in its own transaction
-- [ ] **2.5** Take a PostgreSQL advisory lock while migrating, so two processes can start together
-- [ ] **2.6** Test a first run, a second run that changes nothing, and two runs at the same time → `migrate_test.go` (move onto the #7 helper once it exists)
+- [x] **2.1** Write the schema, `jobs` table, checks and three indexes from the spec → `migrations/0001_init.sql`
+- [x] **2.2** Embed the SQL files in the library with `go:embed` → `migrate.go`
+- [x] **2.3** Create `jobqueue.schema_version` and read the current version from it
+- [x] **2.4** Write `Migrate(ctx, pool)`, which applies each missing migration in its own transaction
+- [x] **2.5** Take a PostgreSQL advisory lock while migrating, so two processes can start together
+- [x] **2.6** Test a first run, a second run that changes nothing, and two runs at the same time → `migrate_test.go` (move onto the #7 helper once it exists)
 
 **Deliverable:** one function call that creates or upgrades the database.
 

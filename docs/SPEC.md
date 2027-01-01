@@ -68,7 +68,10 @@ CREATE TABLE jobqueue.jobs (
     CHECK (max_attempts > 0),
     CHECK (attempt BETWEEN 0 AND max_attempts),
     CHECK ((state = 'running') = (locked_by IS NOT NULL)),
-    CHECK ((state = 'running') = (lease_until IS NOT NULL))
+    CHECK ((state = 'running') = (lease_until IS NOT NULL)),
+    CHECK ((state IN ('succeeded', 'dead')) = (finished_at IS NOT NULL)),
+    CHECK (kind <> ''),
+    CHECK (queue <> '')
 );
 
 CREATE INDEX jobs_claim_idx
