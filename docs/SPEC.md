@@ -204,7 +204,7 @@ res, err := client.EnqueueTx(ctx, tx, SendEmail{UserID: id}, jobqueue.Options{
 err = tx.Commit(ctx)
 
 // Run workers.
-w := jobqueue.NewWorker(pool, jobqueue.Config{
+w, err := jobqueue.NewWorker(pool, jobqueue.Config{
     Queues: map[string]int{"email": 10}, // queue name and concurrency
 })
 jobqueue.Handle(w, func(ctx context.Context, job jobqueue.Job[SendEmail]) error {
