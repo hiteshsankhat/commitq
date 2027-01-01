@@ -38,8 +38,8 @@ Tasks are listed in working order. [Back to the plan](README.md)
 
 **Depends on:** #2
 
-- [ ] **7.1** Write a helper that creates a fresh, migrated database for each test and drops it afterwards → `internal/testdb/testdb.go`
-- [ ] **7.2** Read the server address from `TEST_DATABASE_URL`, defaulting to the Compose service. If it can't connect, fail with a message that says how to start it
+- [x] **7.1** Write a helper that creates a fresh, migrated database for each test and drops it afterwards → `internal/testdb/testdb.go`
+- [x] **7.2** Read the server address from `TEST_DATABASE_URL`, defaulting to the Compose service. If it can't connect, fail with a message that says how to start it
 - [ ] **7.3** Add helpers to insert a job in any state, read it back, and wait for a condition with a timeout. Don't use fixed sleeps
 - [ ] **7.4** Test that the table rejects bad rows, such as `running` without a lease → `schema_test.go`
 - [ ] **7.5** Confirm tests can run in parallel without seeing each other's jobs
