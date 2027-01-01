@@ -71,9 +71,9 @@ Tasks are listed in working order. [Back to the plan](README.md)
 **Depends on:** #3
 
 - [x] **4.1** Write the claim function with the spec's `FOR UPDATE SKIP LOCKED` query → `store.go`
-- [ ] **4.2** Define `Job[T]` with ID, attempt, max attempts and typed `Args`
-- [ ] **4.3** Write `Handle[T]`, which registers one handler per kind and rejects duplicates → `handler.go`
-- [ ] **4.4** Decode the payload into `T`. A decoding error is a failed attempt
+- [x] **4.2** Define `Job[T]` with ID, attempt, max attempts and typed `Args`
+- [x] **4.3** Write `Handle[T]`, which registers one handler per kind and rejects duplicates → `handler.go`
+- [x] **4.4** Decode the payload into `T`. A decoding error is a failed attempt
 - [x] **4.5** Test that two open transactions claiming at once get different jobs
 - [x] **4.6** Test order, queue filter and future `run_at` → `store_test.go`. Claim one job at a time when testing order, because `RETURNING` doesn't guarantee row order within a batch
 
