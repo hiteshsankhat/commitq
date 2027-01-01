@@ -4,19 +4,31 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// rowQuerier and multiRowQuerier are implemented by both *pgxpool.Pool and
-// pgx.Tx, so the same query can run with or without a transaction.
+// retryDelay is how long a failed job waits before its next attempt.
+const retryDelay = time.Second
+
+// maxErrorLength is the most error text saved for a job, in bytes.
+const maxErrorLength = 4000
+
+// rowQuerier, multiRowQuerier and execer are implemented by both *pgxpool.Pool
+// and pgx.Tx, so the same query can run with or without a transaction.
 type rowQuerier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
 type multiRowQuerier interface {
 	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+}
+
+type execer interface {
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 }
 
 // The conflict rule must match jobs_unique_idx.
@@ -100,4 +112,65 @@ func claimJobs(
 		return nil, err
 	}
 	return pgx.CollectRows(rows, pgx.RowToStructByName[claimedJob])
+}
+
+// The worker ID and attempt identify one run of a job, so a worker that lost
+// its lease can't change a later run.
+const completeJobSQL = `
+UPDATE jobqueue.jobs
+SET state = 'succeeded',
+    finished_at = now(),
+    locked_by = NULL,
+    lease_until = NULL
+WHERE id = $1 AND state = 'running' AND locked_by = $2 AND attempt = $3`
+
+// completeJob marks a job as succeeded. It returns false, and changes nothing,
+// if workerID no longer owns this attempt.
+func completeJob(ctx context.Context, db execer, workerID string, job claimedJob) (bool, error) {
+	tag, err := db.Exec(ctx, completeJobSQL, job.ID, workerID, job.Attempt)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+const failJobSQL = `
+UPDATE jobqueue.jobs
+SET state       = CASE WHEN attempt >= max_attempts THEN 'dead' ELSE 'available' END,
+    run_at      = CASE WHEN attempt >= max_attempts THEN run_at ELSE now() + $5::interval END,
+    finished_at = CASE WHEN attempt >= max_attempts THEN now() END,
+    last_error  = $4,
+    locked_by   = NULL,
+    lease_until = NULL
+WHERE id = $1 AND state = 'running' AND locked_by = $2 AND attempt = $3`
+
+// failJob records a failed attempt. The job becomes available again after
+// delay, or dead if it has no attempts left. It returns false, and changes
+// nothing, if workerID no longer owns this attempt.
+func failJob(
+	ctx context.Context,
+	db execer,
+	workerID string,
+	job claimedJob,
+	errorText string,
+	delay time.Duration,
+) (bool, error) {
+	tag, err := db.Exec(ctx, failJobSQL,
+		job.ID, workerID, job.Attempt, cleanErrorText(errorText), delay)
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() == 1, nil
+}
+
+// cleanErrorText shortens text and removes bytes that PostgreSQL can't store.
+// Otherwise, the failure could not be saved and the job would stay running
+// until its lease expired.
+func cleanErrorText(text string) string {
+	if len(text) > maxErrorLength {
+		text = text[:maxErrorLength]
+	}
+	// This also removes a character that was cut in half above.
+	text = strings.ToValidUTF8(text, "")
+	return strings.ReplaceAll(text, "\x00", "")
 }

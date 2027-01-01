@@ -88,12 +88,12 @@ Tasks are listed in working order. [Back to the plan](README.md)
 
 **Depends on:** #4
 
-- [ ] **6.1** Write the complete function, which reports whether it matched a row → `store.go`
-- [ ] **6.2** Write the fail function with error text and delay. Use a fixed 1-second delay until #8
+- [x] **6.1** Write the complete function, which reports whether it matched a row → `store.go`
+- [x] **6.2** Write the fail function with error text and delay. Use a fixed 1-second delay until #8
 - [ ] **6.3** When zero rows match, drop the result and log it. This isn't an error for the caller
-- [ ] **6.4** Limit the length of saved error text
-- [ ] **6.5** Test success, failure with attempts left, and failure on the last attempt
-- [ ] **6.6** Test that a wrong worker ID or an old attempt number changes nothing
+- [x] **6.4** Limit the length of saved error text
+- [x] **6.5** Test success, failure with attempts left, and failure on the last attempt
+- [x] **6.6** Test that a wrong worker ID or an old attempt number changes nothing
 
 **Deliverable:** every claimed job can reach its next state, and stale workers can't change it.
 
