@@ -13,7 +13,8 @@ CREATE TABLE jobqueue.jobs (
     state        text        NOT NULL DEFAULT 'available',
     -- Higher numbers are claimed first within a queue.
     priority     smallint    NOT NULL DEFAULT 0,
-    -- Number of times the job has been claimed. Only the claim query increases it.
+    -- Number of times the job has been claimed since it was enqueued or last
+    -- retried manually. Only the claim query increases it.
     attempt      integer     NOT NULL DEFAULT 0,
     -- The job becomes dead when this many attempts have failed.
     max_attempts integer     NOT NULL DEFAULT 10,
@@ -46,7 +47,16 @@ CREATE TABLE jobqueue.jobs (
         CHECK ((state = 'running') = (locked_by IS NOT NULL)),
     -- A job has a lease only while it is running.
     CONSTRAINT jobs_lease_until_check
-        CHECK ((state = 'running') = (lease_until IS NOT NULL))
+        CHECK ((state = 'running') = (lease_until IS NOT NULL)),
+    -- A job has a finish time only when it succeeded or is dead.
+    CONSTRAINT jobs_finished_at_check
+        CHECK ((state IN ('succeeded', 'dead')) = (finished_at IS NOT NULL)),
+    -- Every job needs a kind, so a handler can be found.
+    CONSTRAINT jobs_kind_check
+        CHECK (kind <> ''),
+    -- Every job needs a queue name, so a worker can claim it.
+    CONSTRAINT jobs_queue_check
+        CHECK (queue <> '')
 );
 
 -- Finds the next job to claim in a queue.
