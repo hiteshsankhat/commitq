@@ -93,6 +93,7 @@ func loadMigrations(files fs.FS) ([]migration, error) {
 
 // applyMigration runs m unless the database already has it.
 func applyMigration(ctx context.Context, tx pgx.Tx, m migration) error {
+	// PostgreSQL releases this lock when the transaction ends.
 	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock($1)", migrationLockID); err != nil {
 		return fmt.Errorf("take lock: %w", err)
 	}
