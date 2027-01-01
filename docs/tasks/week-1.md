@@ -13,8 +13,8 @@ Tasks are listed in working order. [Back to the plan](README.md)
 - [x] **1.3** Add an MIT or Apache-2.0 license → `LICENSE`
 - [x] **1.4** Add a PostgreSQL service with a health check → `docker-compose.yml`. Use host port 5433 so it doesn't clash with a local PostgreSQL
 - [x] **1.5** Configure the linter → `.golangci.yml`. It must be built with a Go version at least as new as the one in `go.mod`, or it refuses to run
-- [ ] **1.6** Add `up`, `down`, `test` and `lint` commands → `Makefile`
-- [ ] **1.7** Run lint and `go test -race` on every pull request, against PostgreSQL 15 and the newest stable version → `.github/workflows/ci.yml`
+- [x] **1.6** Add `up`, `down`, `test` and `lint` commands → `Makefile`
+- [x] **1.7** Run lint and `go test -race` on every pull request, against PostgreSQL 15 and the newest stable version → `.github/workflows/ci.yml`
 - [x] **1.8** Open one issue per task in this plan → issues #1 to #23
 
 **Deliverable:** a repository where `make up` starts PostgreSQL and CI is green.
