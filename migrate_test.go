@@ -44,7 +44,7 @@ func requireVersionOne(t *testing.T, pool *pgxpool.Pool) {
 
 func TestMigrate_FirstRun(t *testing.T) {
 	t.Parallel()
-	pool := testdb.NewMigrated(t, Migrate)
+	pool := testdb.New(t)
 
 	if err := Migrate(t.Context(), pool); err != nil {
 		t.Fatalf("Migrate: %v", err)
@@ -58,7 +58,7 @@ func TestMigrate_FirstRun(t *testing.T) {
 func TestMigrate_SecondRun(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	pool := testdb.NewMigrated(t, Migrate)
+	pool := testdb.New(t)
 	readAppliedAt := func() time.Time {
 		t.Helper()
 		var appliedAt time.Time
@@ -99,7 +99,7 @@ func TestMigrate_SecondRun(t *testing.T) {
 func TestMigrate_Concurrent(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	pool := testdb.NewMigrated(t, Migrate)
+	pool := testdb.New(t)
 
 	const callers = 8
 	start := make(chan struct{})
@@ -121,7 +121,7 @@ func TestMigrate_Concurrent(t *testing.T) {
 func TestApplyMigration_RollsBackOnError(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	pool := testdb.NewMigrated(t, Migrate)
+	pool := testdb.New(t)
 
 	if err := Migrate(ctx, pool); err != nil {
 		t.Fatalf("Migrate: %v", err)
