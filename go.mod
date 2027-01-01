@@ -1,6 +1,6 @@
 module github.com/hiteshsankhat/commitq
 
-go 1.25.4
+go 1.25.0
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
