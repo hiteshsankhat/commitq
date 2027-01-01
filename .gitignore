@@ -1,0 +1,36 @@
+# Go
+/bin/
+*.exe
+*.test
+*.out
+*.prof
+coverage.*
+go.work
+go.work.sum
+vendor/
+
+# .NET (C# client)
+[Bb]in/
+[Oo]bj/
+TestResults/
+*.nupkg
+*.user
+.vs/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+tmp/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
