@@ -90,7 +90,7 @@ Tasks are listed in working order. [Back to the plan](README.md)
 
 - [x] **6.1** Write the complete function, which reports whether it matched a row → `store.go`
 - [x] **6.2** Write the fail function with error text and delay. Use a fixed 1-second delay until #8
-- [ ] **6.3** When zero rows match, drop the result and log it. This isn't an error for the caller
+- [x] **6.3** When zero rows match, drop the result and log it. This isn't an error for the caller
 - [x] **6.4** Limit the length of saved error text
 - [x] **6.5** Test success, failure with attempts left, and failure on the last attempt
 - [x] **6.6** Test that a wrong worker ID or an old attempt number changes nothing
@@ -103,14 +103,14 @@ Tasks are listed in working order. [Back to the plan](README.md)
 
 **Depends on:** #4, #6
 
-- [ ] **5.1** Define `Config` with the spec's defaults, and reject bad values such as a heartbeat longer than the lease → `config.go`
-- [ ] **5.2** Create a random worker ID each time a worker starts
-- [ ] **5.3** Write one polling loop per queue that claims only as many jobs as there are free slots → `worker.go`
-- [ ] **5.4** Run each job in a goroutine, then complete or fail it. Hold no transaction while the handler runs
-- [ ] **5.5** When the queue is empty, wait about 1 second with jitter. When a full batch arrives, claim again as soon as a slot is free
-- [ ] **5.6** On a database error, log it, wait and try again. Don't exit
-- [ ] **5.7** Write a basic `Run(ctx)` that stops when the context ends. Full shutdown comes in #14
-- [ ] **5.8** Test end to end: enqueue in a transaction, run, succeed. Record the highest number of handlers running at once → `worker_test.go`
+- [x] **5.1** Define `Config` with the spec's defaults, and reject bad values such as a heartbeat longer than the lease → `config.go`
+- [x] **5.2** Create a random worker ID each time a worker starts
+- [x] **5.3** Write one polling loop per queue that claims only as many jobs as there are free slots → `worker.go`
+- [x] **5.4** Run each job in a goroutine, then complete or fail it. Hold no transaction while the handler runs
+- [x] **5.5** When the queue is empty, wait about 1 second with jitter. When a full batch arrives, claim again as soon as a slot is free
+- [x] **5.6** On a database error, log it, wait and try again. Don't exit
+- [x] **5.7** Write a basic `Run(ctx)` that stops when the context ends. Full shutdown comes in #14
+- [x] **5.8** Test end to end: enqueue in a transaction, run, succeed. Record the highest number of handlers running at once → `worker_test.go`
 
 **Deliverable:** the week 1 result, shown by one end-to-end test.
 
