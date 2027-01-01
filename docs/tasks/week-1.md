@@ -53,9 +53,9 @@ Tasks are listed in working order. [Back to the plan](README.md)
 - [x] **3.1** Define the job argument interface with `Kind() string` → `job.go`
 - [x] **3.2** Define `Options`: queue, priority, run time, max attempts and unique key → `options.go`
 - [x] **3.3** Validate input: empty kind, negative max attempts, payload that can't become JSON
-- [ ] **3.4** Write the insert query. The spec's version has only four columns, so add priority, `run_at` and `max_attempts`, with `now()` from the database when no run time is given
-- [ ] **3.5** Write `EnqueueTx(ctx, tx, args, opts)`, which never commits or rolls back the caller's transaction → `client.go`
-- [ ] **3.6** Write `Enqueue(ctx, args, opts)` using the same code path, and return a result with `ID` and `Duplicate`
+- [x] **3.4** Write the insert query. The spec's version has only four columns, so add priority, `run_at` and `max_attempts`, with `now()` from the database when no run time is given
+- [x] **3.5** Write `EnqueueTx(ctx, tx, args, opts)`, which never commits or rolls back the caller's transaction → `client.go`
+- [x] **3.6** Write `Enqueue(ctx, args, opts)` using the same code path, and return a result with `ID` and `Duplicate`
 - [ ] **3.7** Test commit, rollback, defaults and every option → `client_test.go`
 
 `UniqueKey` is stored now. Its full behaviour is tested in #13.
