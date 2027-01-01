@@ -9,3 +9,18 @@ type JobArgs interface {
 	// waiting, because workers use it to find the handler.
 	Kind() string
 }
+
+// Job is what a handler receives: one attempt at running a job.
+type Job[T JobArgs] struct {
+	// ID identifies the job. It stays the same when the job is retried.
+	ID int64
+
+	// Attempt is the number of this attempt, starting at 1.
+	Attempt int
+
+	// MaxAttempts is how many attempts the job can have before it becomes dead.
+	MaxAttempts int
+
+	// Args is the data the job was enqueued with.
+	Args T
+}
