@@ -56,7 +56,7 @@ Tasks are listed in working order. [Back to the plan](README.md)
 - [x] **3.4** Write the insert query. The spec's version has only four columns, so add priority, `run_at` and `max_attempts`, with `now()` from the database when no run time is given
 - [x] **3.5** Write `EnqueueTx(ctx, tx, args, opts)`, which never commits or rolls back the caller's transaction → `client.go`
 - [x] **3.6** Write `Enqueue(ctx, args, opts)` using the same code path, and return a result with `ID` and `Duplicate`
-- [ ] **3.7** Test commit, rollback, defaults and every option → `client_test.go`
+- [x] **3.7** Test commit, rollback, defaults and every option → `client_test.go`
 
 `UniqueKey` is stored now. Its full behaviour is tested in #13.
 
