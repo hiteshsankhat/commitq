@@ -1,12 +1,8 @@
 package commitq
 
 import (
-	"context"
-	"crypto/rand"
 	"errors"
-	"os"
 	"slices"
-	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
@@ -15,57 +11,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/hiteshsankhat/commitq/internal/testdb"
 )
-
-const defaultTestDatabaseURL = "postgres://commitq:commitq@localhost:5433/commitq?sslmode=disable"
-
-// newTestDatabase creates an empty database for one test and drops it afterwards.
-func newTestDatabase(t *testing.T) *pgxpool.Pool {
-	t.Helper()
-	ctx := t.Context()
-
-	url := os.Getenv("TEST_DATABASE_URL")
-	if url == "" {
-		url = defaultTestDatabaseURL
-	}
-
-	admin, err := pgxpool.New(ctx, url)
-	if err != nil {
-		t.Fatalf("parse test database URL: %v", err)
-	}
-
-	t.Cleanup(admin.Close)
-	if err := admin.Ping(ctx); err != nil {
-		t.Fatalf("connect to PostgreSQL (run \"make up\" to start it): %v", err)
-	}
-
-	name := "commitq_test_" + strings.ToLower(rand.Text())
-	quotedName := pgx.Identifier{name}.Sanitize()
-
-	if _, err := admin.Exec(ctx, "CREATE DATABASE "+quotedName); err != nil {
-		t.Fatalf("create test database: %v", err)
-	}
-	t.Cleanup(func() {
-		// t.Context() is already cancelled when cleanup runs.
-		_, err := admin.Exec(context.Background(), "DROP DATABASE "+quotedName+" WITH (FORCE)")
-		if err != nil {
-			t.Errorf("drop test database: %v", err)
-		}
-	})
-
-	config, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatalf("parse test database URL: %v", err)
-	}
-	config.ConnConfig.Database = name
-
-	pool, err := pgxpool.NewWithConfig(ctx, config)
-	if err != nil {
-		t.Fatalf("open test database: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	return pool
-}
 
 func tableExists(t *testing.T, pool *pgxpool.Pool, name string) bool {
 	t.Helper()
@@ -96,7 +44,7 @@ func requireVersionOne(t *testing.T, pool *pgxpool.Pool) {
 
 func TestMigrate_FirstRun(t *testing.T) {
 	t.Parallel()
-	pool := newTestDatabase(t)
+	pool := testdb.New(t)
 
 	if err := Migrate(t.Context(), pool); err != nil {
 		t.Fatalf("Migrate: %v", err)
@@ -110,7 +58,7 @@ func TestMigrate_FirstRun(t *testing.T) {
 func TestMigrate_SecondRun(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	pool := newTestDatabase(t)
+	pool := testdb.New(t)
 	readAppliedAt := func() time.Time {
 		t.Helper()
 		var appliedAt time.Time
@@ -151,7 +99,7 @@ func TestMigrate_SecondRun(t *testing.T) {
 func TestMigrate_Concurrent(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	pool := newTestDatabase(t)
+	pool := testdb.New(t)
 
 	const callers = 8
 	start := make(chan struct{})
@@ -173,7 +121,7 @@ func TestMigrate_Concurrent(t *testing.T) {
 func TestApplyMigration_RollsBackOnError(t *testing.T) {
 	t.Parallel()
 	ctx := t.Context()
-	pool := newTestDatabase(t)
+	pool := testdb.New(t)
 
 	if err := Migrate(ctx, pool); err != nil {
 		t.Fatalf("Migrate: %v", err)
