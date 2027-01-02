@@ -120,6 +120,6 @@ Tasks are listed in working order. [Back to the plan](README.md)
 
 ## Week 1 check
 
-- [ ] The end-to-end test passes in CI on both PostgreSQL versions
-- [ ] A rolled-back transaction leaves no job
-- [ ] You can explain what `SKIP LOCKED` does and what happens without it
+- [x] The end-to-end test passes in CI on both PostgreSQL versions
+- [x] A rolled-back transaction leaves no job
+- [x] You can explain what `SKIP LOCKED` does and what happens without it
