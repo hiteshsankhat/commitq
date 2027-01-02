@@ -39,7 +39,8 @@ type Options struct {
 	RunAt time.Time
 
 	// MaxAttempts is how many times the job can run before it becomes dead.
-	// The default is 10.
+	// The default is 10, which gives about 8.5 minutes of retry delays in
+	// total. Use more if the job must survive longer outages.
 	MaxAttempts int
 
 	// UniqueKey prevents duplicates. While a job with the same queue, kind and

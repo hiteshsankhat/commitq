@@ -124,8 +124,7 @@ func takeSlots(ctx context.Context, slots chan struct{}) int {
 // wait pauses for the poll interval, plus or minus 20%, so that workers don't
 // all poll at the same moment. It returns false if ctx ended.
 func (w *Worker) wait(ctx context.Context) bool {
-	factor := 0.8 + 0.4*mathrand.Float64()
-	timer := time.NewTimer(time.Duration(float64(w.config.PollInterval) * factor))
+	timer := time.NewTimer(jitter(w.config.PollInterval, mathrand.Float64()))
 	defer timer.Stop()
 
 	select {
@@ -155,7 +154,8 @@ func (w *Worker) runJob(ctx context.Context, workerID string, job claimedJob) {
 		saved, err = completeJob(saveCtx, w.pool, workerID, job)
 	} else {
 		logger.Warn("job attempt failed, see last_error")
-		saved, err = failJob(saveCtx, w.pool, workerID, job, handlerErr.Error(), retryDelay)
+		delay := backoff(job.Attempt, mathrand.Float64())
+		saved, err = failJob(saveCtx, w.pool, workerID, job, handlerErr.Error(), delay)
 	}
 
 	switch {
