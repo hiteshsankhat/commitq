@@ -344,3 +344,42 @@ func TestWorker_LostLease(t *testing.T) {
 		t.Errorf("got %d lost lease warnings, want 1", got)
 	}
 }
+
+func TestWorker_RetriesUntilSuccess(t *testing.T) {
+	t.Parallel()
+	pool := testdb.NewMigrated(t, Migrate)
+	id := testdb.InsertJob(t, pool, testdb.Job{})
+
+	// Larger than needed, so extra runs are counted instead of blocking.
+	starts := make(chan time.Time, 10)
+	w := newTestWorker(t, pool, 1, slog.DiscardHandler)
+	Handle(w, func(_ context.Context, job Job[testArgs]) error {
+		starts <- time.Now()
+		if job.Attempt < 3 {
+			return errors.New("mail server is down")
+		}
+		return nil
+	})
+	startWorker(t, w)
+
+	var job testdb.Job
+	testdb.WaitFor(t, testTimeout, "job to succeed", func() bool {
+		job = testdb.GetJob(t, pool, id)
+		return job.State == "succeeded"
+	})
+	if job.Attempt != 3 {
+		t.Errorf("got attempt %d, want 3", job.Attempt)
+	}
+	if got := len(starts); got != 3 {
+		t.Fatalf("the handler ran %d times, want 3", got)
+	}
+
+	// Only check the shortest waits, because a slow machine can add any delay.
+	first, second, third := <-starts, <-starts, <-starts
+	if got, want := second.Sub(first), 800*time.Millisecond; got < want {
+		t.Errorf("first retry came after %v, want at least %v", got, want)
+	}
+	if got, want := third.Sub(second), 1600*time.Millisecond; got < want {
+		t.Errorf("second retry came after %v, want at least %v", got, want)
+	}
+}
